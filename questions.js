@@ -8,15 +8,15 @@ const LESSONS = [
   { id: "L01", number: "第01課", title: "跑道", ready: true },
   { id: "L02", number: "第02課", title: "朱子治家格言選", ready: true },
   { id: "L03", number: "第03課", title: "談遇見更好的自己", ready: true },
-  { id: "L04", number: "第04課", title: "臺灣美食詩選", ready: false },
-  { id: "L05", number: "第05課", title: "最好的味覺禮物", ready: false },
-  { id: "L06", number: "第06課", title: "珍珠奶茶", ready: false },
-  { id: "L07", number: "第07課", title: "大小剛好的鞋子", ready: false },
-  { id: "L08", number: "第08課", title: "狐假虎威", ready: false },
-  { id: "L09", number: "第09課", title: "空城計", ready: false },
-  { id: "L10", number: "第10課", title: "耶誕節", ready: false },
-  { id: "L11", number: "第11課", title: "下午茶風波", ready: false },
-  { id: "L12", number: "第12課", title: "橘子", ready: false }
+  { id: "L04", number: "第04課", title: "臺灣美食詩選", ready: true },
+  { id: "L05", number: "第05課", title: "最好的味覺禮物", ready: true },
+  { id: "L06", number: "第06課", title: "珍珠奶茶", ready: true },
+  { id: "L07", number: "第07課", title: "大小剛好的鞋子", ready: true },
+  { id: "L08", number: "第08課", title: "狐假虎威", ready: true },
+  { id: "L09", number: "第09課", title: "空城計", ready: true },
+  { id: "L10", number: "第10課", title: "耶誕節", ready: true },
+  { id: "L11", number: "第11課", title: "下午茶風波", ready: true },
+  { id: "L12", number: "第12課", title: "橘子", ready: true }
 ];
 
 const RAW_VOCAB_DATA = {
@@ -587,6 +587,11 @@ const RAW_VOCAB_DATA = {
     }
   ]
 };
+
+// 合併第 04～12 課擴充題庫
+if (typeof window !== "undefined" && window.EXTRA_VOCAB_DATA) {
+  Object.assign(RAW_VOCAB_DATA, window.EXTRA_VOCAB_DATA);
+}
 
 // 將 RAW_VOCAB_DATA 展開成結構化的題目物件，並標記課別與索引
 function buildQuestionBank() {
