@@ -16,7 +16,8 @@ const LESSONS = [
   { id: "L09", number: "第09課", title: "空城計", ready: true },
   { id: "L10", number: "第10課", title: "耶誕節", ready: true },
   { id: "L11", number: "第11課", title: "下午茶風波", ready: true },
-  { id: "L12", number: "第12課", title: "橘子", ready: true }
+  { id: "L12", number: "第12課", title: "橘子", ready: true },
+  { id: "SP01", number: "🔥 特別篇", title: "大魔王：常錯易混字（附辨析口訣）", ready: true, isSpecial: true }
 ];
 
 const RAW_VOCAB_DATA = {
@@ -606,6 +607,7 @@ function buildQuestionBank() {
           lessonLabel: `${lessonMeta.number}《${lessonMeta.title}》`,
           correct: item.char,
           wrong: item.wrong,
+          tip: item.tip || "",
           sentence,
           variantIndex: idx + 1,
           totalVariants: item.sentences.length

@@ -48,6 +48,7 @@
     lessonList: document.getElementById("lesson-list"),
     availableCount: document.getElementById("available-count"),
     setupError: document.getElementById("setup-error"),
+    btnSelectSpecial: document.getElementById("btn-select-special"),
     btnSelectAll: document.getElementById("btn-select-all"),
     btnClearAll: document.getElementById("btn-clear-all"),
     btnStart: document.getElementById("btn-start"),
@@ -166,8 +167,9 @@
       if (!lesson.ready) {
         btn.classList.add("disabled");
         btn.disabled = true;
-      } else if (state.selectedLessons.has(lesson.id)) {
-        btn.classList.add("selected");
+      } else {
+        if (lesson.isSpecial) btn.classList.add("special-lesson");
+        if (state.selectedLessons.has(lesson.id)) btn.classList.add("selected");
       }
 
       btn.innerHTML = `
@@ -212,6 +214,13 @@
         btn.classList.add("active");
         state.questionCount = Number(btn.dataset.count);
       });
+    });
+
+    els.btnSelectSpecial.addEventListener("click", () => {
+      state.selectedLessons.clear();
+      state.selectedLessons.add("SP01");
+      renderLessons();
+      updateAvailableCount();
     });
 
     els.btnSelectAll.addEventListener("click", () => {
@@ -549,6 +558,10 @@
           ? `<span class="tag-wrong">⏰ 逾時未作答</span>`
           : `<span class="tag-wrong">✘ 你的選擇：${rec.chosenChar}</span>`;
 
+        const tipHtml = q.tip
+          ? `<div class="review-tip">💡 溜溜辨析小撇步：${q.tip}</div>`
+          : "";
+
         const item = document.createElement("div");
         item.className = "review-item";
         item.innerHTML = `
@@ -561,6 +574,7 @@
             <span class="tag-correct">✔ 正確國字：${q.correct}</span>
             ${userStatus}
           </div>
+          ${tipHtml}
         `;
         els.reviewList.appendChild(item);
       });
