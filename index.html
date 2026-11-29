@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>左右為難 — 康軒六上國語生字挑戰</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 頂部導覽列 -->
+    <header class="top-bar">
+      <div class="brand">
+        <span class="brand-badge">字</span>
+        <div class="brand-text">
+          <h1>左右為難</h1>
+          <span class="brand-sub">康軒六上國語生字挑戰</span>
+        </div>
+      </div>
+
+      <div class="top-status">
+        <div id="hud-nickname" class="hud-pill hidden">
+          <span class="hud-icon">👤</span>
+          <span id="hud-nickname-text">小賢同學</span>
+        </div>
+        <div id="hud-progress" class="hud-pill hud-blue hidden">
+          <span id="hud-progress-text">第 1 / 20 題</span>
+        </div>
+        <div id="hud-score" class="hud-pill hud-green hidden">
+          <span>⭐</span>
+          <span id="hud-score-text">0 分</span>
+        </div>
+        <button id="sound-toggle" class="icon-btn" type="button" title="切換音效" aria-label="切換音效">
+          🔊
+        </button>
+      </div>
+    </header>
+
+    <!-- 畫面一：開始設定頁 -->
+    <main id="screen-setup" class="screen active">
+      <section class="setup-hero card">
+        <div class="mascot-welcome">
+          <div class="mascot-avatar-wrap">
+            <img src="assets/liuliu_front.png" alt="溜溜" class="mascot-img mascot-float" />
+          </div>
+          <div class="speech-bubble">
+            <span class="speaker-tag">🦊 溜溜小老師</span>
+            <p id="setup-speech">嗨！我是溜溜～每個生字都有 5 種以上不同題目喔！快輸入暱稱、選好範圍，挑戰 8 秒二選一吧！</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="setup-grid">
+        <!-- 步驟 1：暱稱與題數 -->
+        <div class="card setup-card">
+          <div class="form-group">
+            <label for="nickname-input" class="section-label">
+              <span class="step-num">1</span> 輸入你的暱稱
+            </label>
+            <input
+              id="nickname-input"
+              type="text"
+              maxlength="16"
+              placeholder="例如：小賢同學、601-12"
+              autocomplete="off"
+            />
+          </div>
+
+          <div class="form-group">
+            <div class="section-label">
+              <span class="step-num">2</span> 選擇練習題數
+            </div>
+            <div class="count-grid" role="radiogroup" aria-label="練習題數">
+              <button type="button" class="count-btn" data-count="10">10 題</button>
+              <button type="button" class="count-btn active" data-count="20">20 題</button>
+              <button type="button" class="count-btn" data-count="30">30 題</button>
+              <button type="button" class="count-btn" data-count="40">40 題</button>
+              <button type="button" class="count-btn" data-count="50">50 題</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 步驟 2：課別範圍 -->
+        <div class="card setup-card">
+          <div class="range-header">
+            <div class="section-label">
+              <span class="step-num">3</span> 選擇練習範圍（可單課或多課複選）
+            </div>
+            <div class="range-actions">
+              <button type="button" id="btn-select-all" class="mini-btn">全選已開放</button>
+              <button type="button" id="btn-clear-all" class="mini-btn">清除</button>
+            </div>
+          </div>
+
+          <div id="lesson-list" class="lesson-grid">
+            <!-- 由 JS 動態產生課別按鈕 -->
+          </div>
+
+          <div class="range-summary">
+            <span>目前選取題庫總量：</span>
+            <strong id="available-count">0 題</strong>
+            <span class="range-hint">（同字隨機抽題不重複）</span>
+          </div>
+        </div>
+      </section>
+
+      <div class="start-action-bar">
+        <p id="setup-error" class="error-msg" role="alert"></p>
+        <button id="btn-start" type="button" class="primary-cta">
+          <span>🚀 開始「左右為難」挑戰！</span>
+        </button>
+      </div>
+    </main>
+
+    <!-- 畫面二：遊戲闖關頁 -->
+    <main id="screen-game" class="screen">
+      <!-- 8 秒倒數計時條 -->
+      <section class="timer-section">
+        <div class="timer-header">
+          <span class="timer-label">作答倒數計時（逾時視同錯誤）</span>
+          <span id="timer-text" class="timer-value">⏱ 8.0 秒</span>
+        </div>
+        <div class="timer-track">
+          <div id="timer-bar" class="timer-fill"></div>
+        </div>
+      </section>
+
+      <!-- 題目卡片 + 溜溜陪考區 -->
+      <section class="card question-card">
+        <div class="question-meta">
+          <span id="question-lesson" class="lesson-tag">第01課《跑道》</span>
+          <span id="question-variant" class="variant-tag">隨機題庫</span>
+        </div>
+
+        <div class="question-body">
+          <div class="sentence-area">
+            <p id="question-sentence" class="sentence-text">
+              <!-- 由 JS 插入含挖空方框的句子 -->
+            </p>
+          </div>
+
+          <div class="game-mascot-box">
+            <div class="game-bubble">
+              <p id="game-speech">這題選左還是右呢？加油！</p>
+            </div>
+            <img id="game-mascot-img" src="assets/liuliu_front.png" alt="溜溜陪考" class="game-mascot-img" />
+          </div>
+        </div>
+      </section>
+
+      <!-- 左右為難 二選一按鈕 -->
+      <section class="choices-section">
+        <button id="choice-left" type="button" class="choice-card choice-left" data-side="left">
+          <span class="choice-badge badge-left">← 左邊選項</span>
+          <span id="choice-left-char" class="choice-char">沉</span>
+          <span class="choice-hint">點擊卡片或按「←」</span>
+        </button>
+
+        <div class="vs-circle" aria-hidden="true">VS</div>
+
+        <button id="choice-right" type="button" class="choice-card choice-right" data-side="right">
+          <span class="choice-badge badge-right">右邊選項 →</span>
+          <span id="choice-right-char" class="choice-char">沈</span>
+          <span class="choice-hint">點擊卡片或按「→」</span>
+        </button>
+      </section>
+
+      <!-- 即時回饋條 -->
+      <div id="feedback-banner" class="feedback-banner hidden" aria-live="polite">
+        <span id="feedback-text"></span>
+      </div>
+    </main>
+
+    <!-- 畫面三：成績結算與錯題訂正頁 -->
+    <main id="screen-result" class="screen">
+      <section class="card result-hero">
+        <div class="result-mascot-wrap">
+          <img id="result-mascot-img" src="assets/liuliu_character.png" alt="溜溜頒獎" class="result-mascot-img" />
+        </div>
+        <div class="result-summary">
+          <span id="result-rank-badge" class="rank-badge">🌟 國語生字小達人</span>
+          <h2 id="result-greeting">小賢同學，挑戰完成！</h2>
+          <p id="result-speech" class="result-speech">表現得非常棒，繼續保持喔！</p>
+
+          <div class="stats-grid">
+            <div class="stat-box">
+              <span class="stat-label">答對題數</span>
+              <strong id="stat-correct" class="stat-val">18 / 20</strong>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">正確率</span>
+              <strong id="stat-accuracy" class="stat-val">90%</strong>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">總得分</span>
+              <strong id="stat-score" class="stat-val">180 分</strong>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">總耗時</span>
+              <strong id="stat-time" class="stat-val">62.4 秒</strong>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card review-card">
+        <div class="review-header">
+          <h3>📝 錯題訂正本</h3>
+          <span id="review-count-badge" class="review-count">共 2 題需要訂正</span>
+        </div>
+        <div id="review-list" class="review-list">
+          <!-- 由 JS 產生錯題清單或完美通關卡片 -->
+        </div>
+      </section>
+
+      <div class="result-actions">
+        <button id="btn-retry-wrong" type="button" class="action-btn btn-accent hidden">
+          🔥 錯題再挑戰一次
+        </button>
+        <button id="btn-play-again" type="button" class="action-btn btn-primary">
+          🔄 同範圍再玩一次
+        </button>
+        <button id="btn-back-setup" type="button" class="action-btn btn-secondary">
+          🏠 回首頁換範圍
+        </button>
+      </div>
+    </main>
+  </div>
+
+  <script src="questions.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
